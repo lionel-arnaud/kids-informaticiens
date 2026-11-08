@@ -178,8 +178,8 @@ def main() -> None:
     # Record initial wallpaper if not already stored
     if not state.get("initial_wallpaper"):
         try:
-            from checks.desktop_checks import get_xfce_wallpaper
-            wallpaper = get_xfce_wallpaper() or ""
+            from checks.desktop_checks import get_current_wallpaper
+            wallpaper = get_current_wallpaper() or ""
             state["initial_wallpaper"] = wallpaper
             sm.save(state)
             logger.info("Initial wallpaper recorded: %s", wallpaper)

@@ -1,9 +1,9 @@
-"""
-checks/desktop_checks.py — Desktop environment checks (XFCE).
-"""
+"""Desktop-environment checks for Linux Mint XFCE and Cinnamon."""
 
 import logging
+import os
 import subprocess
+from urllib.parse import unquote, urlparse
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +54,47 @@ def get_xfce_wallpaper() -> str | None:
         return None
 
 
+def get_cinnamon_wallpaper() -> str | None:
+    """Return Cinnamon's current wallpaper path from its GSettings key."""
+    try:
+        result = subprocess.run(
+            ["gsettings", "get", "org.cinnamon.desktop.background", "picture-uri"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except FileNotFoundError:
+        logger.warning("gsettings not found — cannot detect Cinnamon wallpaper.")
+        return None
+    except subprocess.TimeoutExpired:
+        logger.warning("gsettings timed out while reading the Cinnamon wallpaper.")
+        return None
+    except OSError as exc:
+        logger.warning("gsettings error: %s", exc)
+        return None
+
+    if result.returncode != 0:
+        logger.debug("gsettings could not read Cinnamon wallpaper: %s", result.stderr.strip())
+        return None
+
+    value = result.stdout.strip().strip("'")
+    if not value:
+        return None
+    if value.startswith("file://"):
+        return unquote(urlparse(value).path)
+    return value
+
+
+def get_current_wallpaper() -> str | None:
+    """Return the wallpaper for the current Mint desktop, with a safe fallback."""
+    desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").lower()
+    if "cinnamon" in desktop:
+        return get_cinnamon_wallpaper() or get_xfce_wallpaper()
+    if "xfce" in desktop:
+        return get_xfce_wallpaper() or get_cinnamon_wallpaper()
+    return get_cinnamon_wallpaper() or get_xfce_wallpaper()
+
+
 def check_wallpaper_changed(initial_wallpaper: str) -> bool:
     """
     Return True if the current wallpaper differs from initial_wallpaper.
@@ -61,7 +102,7 @@ def check_wallpaper_changed(initial_wallpaper: str) -> bool:
     Both the current wallpaper must be non-empty AND different from the
     initial value to be considered a genuine change.
     """
-    current = get_xfce_wallpaper()
+    current = get_current_wallpaper()
     if not current:
         logger.debug("check_wallpaper_changed: could not determine current wallpaper.")
         return False

@@ -27,8 +27,7 @@ These decisions are already fixed for the first version:
 - **Loop style:** a small script checks progress every 2 seconds
 - **Save format:** one JSON save file per child
 - **Theme:** spaceship / space mission
-- **Target desktop:** XFCE on Linux Mint
-- **Future goal:** keep the design portable to GNOME later when possible
+- **Target desktops:** Linux Mint XFCE and Cinnamon
 - **Permissions:** children do **not** have admin rights
 
 ## Why Python instead of Bash
@@ -207,17 +206,15 @@ Good first mission types:
 Some checks will be easy and reliable. Others may need approximation depending
 on the desktop environment.
 
-## XFCE first, GNOME later
+## Linux Mint XFCE and Cinnamon
 
-For version 1, target **XFCE only**.
+The game supports both common Linux Mint desktops. Desktop-specific behaviour is
+isolated so the game can select the correct wallpaper provider:
 
-Reason:
+- XFCE uses `xfconf-query`
+- Cinnamon uses `gsettings`
 
-- easier to scope
-- fewer desktop differences to handle now
-- faster path to a playable prototype
-
-To stay portable later:
+To stay portable:
 
 - keep desktop-specific checks in separate helper modules
 - isolate wallpaper or settings detection logic

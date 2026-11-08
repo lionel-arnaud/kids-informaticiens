@@ -25,7 +25,8 @@ warn()    { echo -e "${YELLOW}[warn]${RESET}  $*"; }
 PLAYER="${USER:-$(id -un)}"
 HOME_DIR="${HOME:-/home/$PLAYER}"
 GAME_DIR="$HOME_DIR/game"
-SOURCE_DIR="/home/lion/Documents/kids-informaticiens"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SOURCE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 echo ""
 echo -e "${BOLD}🚀 Mission Espace — Installation pour $PLAYER${RESET}"
@@ -108,8 +109,8 @@ EOF
 chmod +x "$BUREAU/Mission Espace.desktop"
 success "Raccourci créé sur le Bureau"
 
-# ── 5. Autostart XFCE ────────────────────────────────────────────────────────
-info "Configuration de l'autostart XFCE..."
+# ── 5. Autostart (XFCE and Cinnamon honour this standard entry) ──────────────
+info "Configuration de l'autostart..."
 cat > "$HOME_DIR/.config/autostart/mission-espace.desktop" <<EOF
 [Desktop Entry]
 Type=Application
