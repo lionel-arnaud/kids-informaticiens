@@ -2,7 +2,7 @@
 # =============================================================================
 # setup/reset_player.sh — Réinitialisation d'un joueur
 # Usage: sudo bash setup/reset_player.sh romy
-#        sudo bash setup/reset_player.sh oscar
+#        sudo bash setup/reset_player.sh oscar --yes
 # =============================================================================
 set -e
 
@@ -34,6 +34,7 @@ if [[ $EUID -ne 0 ]]; then
 fi
 
 PLAYER="${1:-}"
+ASSUME_YES="${2:-}"
 if [[ -z "$PLAYER" ]]; then
     error "Usage : sudo bash setup/reset_player.sh <joueur>"
     error "Joueurs disponibles : romy, oscar"
@@ -79,7 +80,11 @@ echo "  • Recréer le raccourci et les fichiers de départ"
 echo ""
 echo -e "${RED}${BOLD}Cette action est irréversible !${RESET}"
 echo ""
-read -r -p "Continuer ? [oui/NON] : " CONFIRM
+if [[ "$ASSUME_YES" == "--yes" || "$ASSUME_YES" == "-y" ]]; then
+    CONFIRM="oui"
+else
+    read -r -p "Continuer ? [oui/NON] : " CONFIRM
+fi
 
 if [[ "$CONFIRM" != "oui" && "$CONFIRM" != "OUI" ]]; then
     info "Annulation. Aucun changement effectué."
